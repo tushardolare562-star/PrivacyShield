@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cyberShield" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5C3" />
+      <stop offset="100%" stop-color="#00A8FF" />
+    </linearGradient>
+  </defs>
+  <path d="M32 5L10 14V30C10 44.5 19.4 55.8 32 59C44.6 55.8 54 44.5 54 30V14L32 5Z" fill="#0A1010" stroke="url(#cyberShield)" stroke-width="2.5" />
+  <path d="M32 18C27.6 18 24 21.6 24 26V29H22C20.9 29 20 29.9 20 31V43C20 44.1 20.9 45 22 45H42C43.1 45 44 44.1 44 43V31C44 29.9 43.1 29 42 29H40V26C40 21.6 36.4 18 32 18ZM28 26C28 23.8 29.8 22 32 22C34.2 22 36 23.8 36 26V29H28V26Z" fill="url(#cyberShield)" />
+</svg>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrivacyShield · Intelligent Client-Side PII Sanitizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#overview" class="brand">
+        <img src="assets/logo.svg" alt="PrivacyShield logo" class="brand-logo-img" />
+        <div>
+          <strong class="brand-name">PrivacyShield</strong>
+          <span class="brand-tag">100% Client-Side PII Sanitizer</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#scanner">Scanner</a>
+        <a href="#features">Features</a>
+        <a href="#audit-logs">Audit Logs</a>
+        <a href="#about">About</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="local-pill" title="All regex and Luhn checks execute locally in your browser">
+          <span class="dot" aria-hidden="true"></span> Local Processing
+        </span>
+        <button type="button" class="btn btn-primary" id="loadSampleBtn">
+          ✨ Load Sample Data
+        </button>
+        <button type="button" class="btn btn-ghost" id="clearAllBtn">
+          Clear
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- Hero Section -->
+    <section id="overview" class="hero-section">
+      <div class="hero-content">
+        <span class="hero-eyebrow">Zero-Trust Browser Security</span>
+        <h1 class="hero-title">
+          Your Data.<br />
+          Your Privacy.<br />
+          <span class="gradient-text">Our Protection.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Detect, classify and sanitize sensitive personal information with intelligent client-side protection.
+          Your sensitive data never leaves your browser.
+        </p>
+        <div class="hero-ctas">
+          <a href="#scanner" class="btn btn-primary btn-lg" id="startScanningBtn">Start Scanning</a>
+          <a href="#features" class="btn btn-secondary btn-lg">Explore Features</a>
+        </div>
+      </div>
+
+      <!-- Futuristic Animated Cybersecurity Illustration -->
+      <div class="hero-visual" aria-hidden="true">
+        <svg class="cyber-svg" viewBox="0 0 360 320" fill="none">
+          <defs>
+            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#00E5C3" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#050707" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00E5C3" />
+              <stop offset="100%" stop-color="#00A8FF" />
+            </linearGradient>
+          </defs>
+          <circle cx="180" cy="160" r="130" fill="url(#coreGlow)" />
+          <circle class="orbit-ring" cx="180" cy="160" r="108" stroke="url(#ringGrad)" stroke-width="1" stroke-dasharray="6 8" opacity="0.55" />
+          <circle class="orbit-ring-reverse" cx="180" cy="160" r="78" stroke="#B7FF75" stroke-width="1" stroke-dasharray="4 10" opacity="0.4" />
+          <!-- Connection lines -->
+          <line x1="180" y1="160" x2="64" y2="80" stroke="#00E5C3" stroke-opacity="0.45" stroke-width="1.2" />
+          <line x1="180" y1="160" x2="298" y2="86" stroke="#00A8FF" stroke-opacity="0.45" stroke-width="1.2" />
+          <line x1="180" y1="160" x2="72" y2="242" stroke="#B7FF75" stroke-opacity="0.45" stroke-width="1.2" />
+          <line x1="180" y1="160" x2="294" y2="236" stroke="#00E5C3" stroke-opacity="0.45" stroke-width="1.2" />
+          <!-- Nodes -->
+          <circle class="node-pulse" cx="64" cy="80" r="7" fill="#00E5C3" />
+          <circle class="node-pulse" cx="298" cy="86" r="7" fill="#00A8FF" />
+          <circle class="node-pulse" cx="72" cy="242" r="7" fill="#B7FF75" />
+          <circle class="node-pulse" cx="294" cy="236" r="7" fill="#00E5C3" />
+          <!-- Center Shield -->
+          <path d="M180 104L134 122V158C134 189 153 214 180 222C207 214 226 189 226 158V122L180 104Z" fill="#101817" stroke="url(#ringGrad)" stroke-width="2.5" />
+          <path d="M168 160L176 168L194 148" stroke="#B7FF75" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- Local Privacy Banner -->
+    <div class="privacy-banner" role="note">
+      <span aria-hidden="true">🔒</span>
+      <span>Your sensitive data never leaves your browser. All detection and sanitization happen locally on your device.</span>
+    </div>
+
+    <!-- Main Scanner Dashboard -->
+    <section id="scanner" class="control-card" aria-label="Sanitization configuration and file upload">
+      <div class="control-grid">
+        <!-- Sanitization Mode Selector -->
+        <div class="control-block">
+          <h2 class="section-label">1. Sanitization Mode</h2>
+          <div class="mode-group" id="modeGroup" role="radiogroup" aria-label="Sanitization mode">
+            <button type="button" class="mode-btn" data-mode="full">
+              <strong>Full Mask</strong>
+              <span>Replace all characters with *</span>
+            </button>
+            <button type="button" class="mode-btn active" data-mode="partial">
+              <strong>Partial Mask</strong>
+              <span>Keep minimal suffix / domain</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="pseudonym">
+              <strong>Pseudonymize</strong>
+              <span>Consistent tokens ([EMAIL_01])</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- File Upload Zone -->
+        <div class="control-block">
+          <h2 class="section-label">2. Upload TXT or CSV (Processed Locally)</h2>
+          <label class="upload-dropzone" id="dropzone" for="fileInput">
+            <input type="file" id="fileInput" accept=".txt,.csv,text/plain,text/csv" class="sr-only" />
+            <span class="upload-icon" aria-hidden="true">📄</span>
+            <div>
+              <strong id="uploadLabel">Click to browse or drag &amp; drop `.txt` / `.csv`</strong>
+              <small id="uploadSubLabel">Never leaves your browser · Instant sanitization</small>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- PII Type Filters -->
+      <div class="detectors-bar">
+        <span class="section-label" style="margin: 0;">Active Detectors:</span>
+        <div class="detector-toggles" id="detectorToggles">
+          <label class="toggle-chip"><input type="checkbox" value="EMAIL" checked /> Email</label>
+          <label class="toggle-chip"><input type="checkbox" value="PHONE" checked /> Phone</label>
+          <label class="toggle-chip"><input type="checkbox" value="IPV4" checked /> IPv4</label>
+          <label class="toggle-chip"><input type="checkbox" value="IPV6" checked /> IPv6</label>
+          <label class="toggle-chip"><input type="checkbox" value="PAN" checked /> Indian PAN</label>
+          <label class="toggle-chip"><input type="checkbox" value="AADHAAR" checked /> Aadhaar</label>
+          <label class="toggle-chip"><input type="checkbox" value="CREDIT_CARD" checked /> Credit Card (Luhn)</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detection Summary Counters -->
+    <section class="stats-strip" aria-label="Detection counts">
+      <div class="stat-pill total">
+        <span class="stat-val" id="countTotal">0</span>
+        <span class="stat-name">Total PII Found</span>
+      </div>
+      <div class="stat-pill"><span class="stat-val" id="countEMAIL">0</span><span class="stat-name">Emails</span></div>
+      <div class="stat-pill"><span class="stat-val" id="countPHONE">0</span><span class="stat-name">Phones</span></div>
+      <div class="stat-pill"><span class="stat-val" id="countIPV4">0</span><span class="stat-name">IPv4</span></div>
+      <div class="stat-pill"><span class="stat-val" id="countIPV6">0</span><span class="stat-name">IPv6</span></div>
+      <div class="stat-pill"><span class="stat-val" id="countPAN">0</span><span class="stat-name">PAN</span></div>
+      <div class="stat-pill"><span class="stat-val" id="countAADHAAR">0</span><span class="stat-name">Aadhaar</span></div>
+      <div class="stat-pill"><span class="stat-val" id="countCREDIT_CARD">0</span><span class="stat-name">Cards</span></div>
+    </section>
+
+    <!-- Category Distribution Chart -->
+    <section class="chart-card" aria-label="PII category distribution">
+      <div class="chart-header">
+        <span class="section-label" style="margin: 0;">Detection Distribution</span>
+        <small id="chartSummary">Run a scan to visualize detected PII categories</small>
+      </div>
+      <div id="distributionChart" class="chart-bars"></div>
+    </section>
+
+    <!-- Live Side-by-Side Comparison -->
+    <section class="comparison-grid" aria-label="Live side-by-side comparison">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3>Original Input <span class="format-badge" id="formatBadge">TXT</span></h3>
+            <small>Type, paste, or upload a file to scan immediately</small>
+          </div>
+          <div class="panel-tools">
+            <div class="segmented" role="group" aria-label="Original view mode">
+              <button type="button" class="seg-btn active" id="viewEditBtn">Edit</button>
+              <button type="button" class="seg-btn" id="viewHighlightBtn">Highlights</button>
+            </div>
+          </div>
+        </div>
+
+        <textarea
+          id="rawInput"
+          class="code-editor"
+          spellcheck="false"
+          placeholder="Paste logs, customer records, CSV rows, emails, phone numbers, PAN, Aadhaar, IP addresses, or credit card numbers here..."
+        ></textarea>
+
+        <div id="highlightedOriginal" class="highlight-box hidden" aria-live="polite"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3>Sanitized Output</h3>
+            <small id="outputModeSummary">Mode: Partial Mask</small>
+          </div>
+          <div class="panel-tools">
+            <button type="button" class="btn btn-secondary btn-sm" id="copyOutputBtn">Copy</button>
+            <button type="button" class="btn btn-primary btn-sm" id="downloadBtn">⬇ Download</button>
+          </div>
+        </div>
+
+        <textarea
+          id="sanitizedOutput"
+          class="code-editor output-editor"
+          readonly
+          spellcheck="false"
+          placeholder="Sanitized output appears live here..."
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- Audit Logs -->
+    <section id="audit-logs" class="audit-card" aria-label="Audit logs">
+      <div class="audit-header">
+        <div>
+          <h3>Detection Audit Log (<span id="auditRowCount">0</span>)</h3>
+          <small>Local inspection trail of every detected item, risk level, and transformation</small>
+        </div>
+
+        <div class="audit-controls">
+          <input
+            type="search"
+            id="auditSearchInput"
+            class="audit-search"
+            placeholder="Search audit log..."
+            aria-label="Search audit entries"
+          />
+          <select id="auditFilterType" aria-label="Filter audit log by PII type">
+            <option value="ALL">All PII Types</option>
+            <option value="EMAIL">Email</option>
+            <option value="PHONE">Phone</option>
+            <option value="IPV4">IPv4</option>
+            <option value="IPV6">IPv6</option>
+            <option value="PAN">Indian PAN</option>
+            <option value="AADHAAR">Aadhaar</option>
+            <option value="CREDIT_CARD">Credit Card</option>
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" id="toggleRevealRawBtn">
+            👁 Reveal Raw Values
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="exportAuditBtn">
+            Export Audit JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Category</th>
+              <th>Detection Rule</th>
+              <th>Original Value</th>
+              <th>Sanitized Output</th>
+              <th>Mode</th>
+              <th>Status</th>
+              <th>Risk</th>
+              <th>Timestamp</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <tr>
+              <td colspan="10" class="empty-cell">
+                No PII detected yet. Paste text, upload a TXT/CSV file, or click <strong>Load Sample Data</strong>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Features & About Section -->
+    <section id="features" class="features-grid" aria-label="Security features">
+      <article class="feature-card">
+        <span class="feature-icon">⚡</span>
+        <h3>Zero-Latency Local Engine</h3>
+        <p>Every regex and Luhn checksum runs in-memory inside your browser. No network requests, no cloud queues.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon">💳</span>
+        <h3>Luhn &amp; Format Validation</h3>
+        <p>Filters out false positives like timestamps and invalid card numbers before redacting sensitive records.</p>
+      </article>
+      <article class="feature-card" id="about">
+        <span class="feature-icon">🔐</span>
+        <h3>3 Redaction Strategies</h3>
+        <p>Switch seamlessly between Full Mask, Partial Mask, and Consistent Pseudonymization across TXT and CSV files.</p>
+      </article>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="piiEngine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

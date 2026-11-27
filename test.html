@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PrivacyShield Automated Test Suite</title>
+</head>
+<body>
+  <pre id="results">Running tests...</pre>
+  <script src="piiEngine.js"></script>
+  <script>
+    (function () {
+      const E = window.PrivacyShieldEngine;
+      const results = [];
+
+      function assert(condition, name) {
+        results.push({ name, passed: Boolean(condition) });
+        if (!condition) {
+          console.error("FAIL:", name);
+        }
+      }
+
+      // 1. Email & Phone detection
+      const t1 = E.sanitizeText("Email priya.sharma@techcorp.in or call +91 98765 43210 / (415) 555-0198 / 9123456789", { mode: "partial" });
+      assert(t1.counts.EMAIL === 1, "Detects email");
+      assert(t1.counts.PHONE === 3, "Detects international, US, and Indian 10-digit phones");
+
+      // 2. IPv4 & IPv6 detection (and ignores timestamps)
+      const t2 = E.sanitizeText("IPs: 192.168.14.228, 2001:0db8:85a3:0000:0000:8a2e:0370:7334, ::1, time 14:35:20", { mode: "partial" });
+      assert(t2.counts.IPV4 === 1, "Detects IPv4");
+      assert(t2.counts.IPV6 === 2, "Detects full and compressed IPv6 without matching timestamp");
+      assert(t2.sanitizedText.includes("14:35:20"), "Preserves timestamp 14:35:20");
+      assert(t2.sanitizedText.includes("192.168.***.***"), "Partially masks IPv4");
+
+      // 3. Indian PAN & Aadhaar detection
+      const t3 = E.sanitizeText("PAN: ABCDE1234F, Aadhaar: 5432 8765 1098 and 234567890123", { mode: "partial" });
+      assert(t3.counts.PAN === 1, "Detects Indian PAN");
+      assert(t3.counts.AADHAAR === 2, "Detects spaced and unspaced Aadhaar");
+      assert(t3.sanitizedText.includes("AB*****34F"), "Partially masks PAN");
+      assert(t3.sanitizedText.includes("XXXX XXXX 1098"), "Partially masks Aadhaar");
+
+      // 4. Credit card Luhn validation + invalid card rejection
+      const t4 = E.sanitizeText("Valid: 4532-1488-0343-6464 and 5425 2334 3010 9903 | Invalid: 4532-1488-0343-6460", { mode: "partial" });
+      assert(t4.counts.CREDIT_CARD === 2, "Detects 2 Luhn-valid credit cards");
+      assert(t4.counts.AADHAAR === 0 && t4.counts.PHONE === 0, "Invalid card does not trigger false Aadhaar/Phone match");
+      assert(t4.sanitizedText.includes("4532-1488-0343-6460"), "Leaves invalid Luhn number untouched");
+      assert(t4.sanitizedText.includes("**** **** **** 6464"), "Partially masks credit card");
+
+      // 5. Full Mask mode
+      const t5 = E.sanitizeText("a@b.co 10.0.0.1", { mode: "full" });
+      assert(t5.sanitizedText === "****** ********", "Full mask replaces every char with *");
+
+      // 6. Consistent Pseudonymization
+      const t6 = E.sanitizeText("First: priya@acme.in, Second: rohan@acme.in, Repeat: PRIYA@acme.in", { mode: "pseudonym" });
+      assert(
+        t6.sanitizedText === "First: [EMAIL_01], Second: [EMAIL_02], Repeat: [EMAIL_01]",
+        "Consistent pseudonymization maps same email (case-insensitive) to same token"
+      );
+
+      // 7. CSV cell-by-cell sanitization & quoted fields
+      const csvIn = 'name,email,notes\n"Sharma, Priya",priya@acme.in,"PAN ABCDE1234F, call +91 98765 43210"\n"Verma, Rohan",priya@acme.in,"Card 4532-1488-0343-6464"';
+      const csvOut = E.sanitizeCSV(csvIn, { mode: "pseudonym" });
+      assert(csvOut.totalCount === 5, "Detects all 5 PII values across CSV cells");
+      assert(csvOut.sanitizedRows[1][1] === "[EMAIL_01]" && csvOut.sanitizedRows[2][1] === "[EMAIL_01]", "Preserves consistent pseudonyms across CSV rows");
+      assert(csvOut.sanitizedRows[1][0] === "Sharma, Priya", "Preserves quoted CSV commas cleanly");
+
+      const passedCount = results.filter((r) => r.passed).length;
+      const summary = results.map((r) => `${r.passed ? "PASS" : "FAIL"}: ${r.name}`).join("\n");
+      document.getElementById("results").textContent = `${passedCount}/${results.length} PASSED\n\n${summary}`;
+      document.body.dataset.allPassed = String(passedCount === results.length);
+    })();
+  </script>
+</body>
+</html>
